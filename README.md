@@ -11,13 +11,13 @@ docs/                  strona publikowana przez GitHub Pages (statyczne pliki, n
   fonts/               font Outfit trzymany lokalnie (bez Google Fonts)
   og-image.jpg         podgląd linku w Slacku, LinkedInie i iMessage (1200×630)
   email-header.jpg     nagłówek maila (1200×600, w mailu wyświetlany jako 600×300)
-  audio/greeting.m4a   nagrane życzenia (głos af_heart, Kokoro)
+  audio/greeting.m4a   nagrane życzenia (głos George, ElevenLabs)
 email/
   woodpecker-en.html   mail w stylu strony: wklej w widoku HTML Woodpeckera
   woodpecker-pl.html   to samo po polsku
   plain-en.txt         wersja bez grafiki (sam tekst i link)
   plain-pl.txt
-tools/voice/           generator głosu (Kokoro, Node.js)
+tools/voice/           generatory głosu (ElevenLabs i Kokoro, Node.js)
 ```
 
 Lokalny podgląd: `cd docs && python3 -m http.server 8000` i otwórz <http://localhost:8000>
@@ -41,9 +41,10 @@ Zrób to przed wysyłką maili. Stary adres będzie potem przekierowywał, ale o
 
 ## Głos
 
-Strona odtwarza nagranie `docs/audio/greeting.m4a`. To głos **af_heart** (ciepły, kobiecy, amerykański) z otwartego modelu
-[Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) na licencji Apache 2.0, który pozwala na użycie komercyjne.
+Strona odtwarza nagranie `docs/audio/greeting.m4a`: głos **George** („Warm, Captivating Storyteller”, brytyjski, męski)
+z ElevenLabs, wygenerowany na firmowym koncie z płatnym planem, który pozwala na użycie komercyjne.
 Słowa na ekranie pojawiają się w rytm nagrania dzięki czasom `at` i `words` w `CONFIG.lines` w `docs/index.html`.
+Czasy słów pochodzą bezpośrednio z ElevenLabs.
 
 O tym, co gra, decyduje `CONFIG` na początku skryptu w `docs/index.html`, w tej kolejności:
 
@@ -54,20 +55,28 @@ O tym, co gra, decyduje `CONFIG` na początku skryptu w `docs/index.html`, w tej
 
 ### Inny głos albo inny tekst
 
-Generator jest w `tools/voice/`. Tekst i pauzy ustawiasz w tablicy `LINES` w `generate.mjs`.
+Generatory są w `tools/voice/`. Tekst i pauzy ustawiasz w tablicy `LINES` w każdym skrypcie.
+
+**ElevenLabs** (obecny głos). Klucz API musi być w pliku `.env` w katalogu głównym repo (`ELEVENLABS_API_KEY=…`).
+Plik jest w `.gitignore`, więc nigdy nie trafi do publicznego repo.
+
+```bash
+cd tools/voice
+node elevenlabs.mjs ../../voice-samples/elevenlabs JBFqnCBsd6RMkjVDRZzb:george 0.95   # id_głosu:nazwa, tempo
+cp ../../voice-samples/elevenlabs/george.m4a ../../docs/audio/greeting.m4a
+```
+
+ID głosów znajdziesz w ElevenLabs, w bibliotece głosów (Voices → … → Copy voice ID). Można podać kilka naraz, po przecinku.
+
+**Kokoro** (otwarty model na licencji Apache 2.0, działa lokalnie i bez konta):
 
 ```bash
 cd tools/voice && npm install
-node generate.mjs ../../voice-samples af_heart,bm_george 0.9     # głosy, tempo (1 = normalne)
-afconvert -f m4af -d aac@44100 -b 96000 ../../voice-samples/bm_george.wav ../../docs/audio/greeting.m4a
+node generate.mjs ../../voice-samples af_heart 0.9
+afconvert -f m4af -d aac@44100 -b 96000 ../../voice-samples/af_heart.wav ../../docs/audio/greeting.m4a
 ```
 
-Potem przepisz `at` i `words` z `voice-samples/<głos>.json` do `CONFIG.lines` i wypchnij zmiany.
-Pierwsze uruchomienie pobiera model (ok. 330 MB). Wygenerowanie jednego głosu trwa mniej niż minutę.
-Ciepłe głosy warte odsłuchu: `af_heart`, `af_bella` (kobiece, US), `bf_emma` (kobiecy, UK), `am_michael` (męski, US), `bm_george` (męski, UK).
-
-Najbardziej ludzko zabrzmi oczywiście prawdziwa osoba z zespołu. Wystarczy 15 sekund nagrania z Dyktafonu w telefonie,
-podmiana pliku i ustawienie czasów `at`.
+Po wygenerowaniu przepisz `at` i `words` z pliku `<głos>.json` do `CONFIG.lines` i wypchnij zmiany.
 
 ## Mail w Woodpeckerze
 

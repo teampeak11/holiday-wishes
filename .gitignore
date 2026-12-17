@@ -3,3 +3,4 @@
 voice-samples/
 tools/voice/node_modules/
 tools/voice/package-lock.json
+.env
