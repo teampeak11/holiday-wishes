@@ -56,6 +56,8 @@ Bez agenta nie da się porozmawiać ze stroną, więc zdanie „Please talk to o
 Mail wygląda jak strona: ciemnofioletowa karta, nagłówek z logo, biały przycisk w obwódce, „Merry Christmas and a happy New Year.” i podpis zespołu.
 Jest zbudowany z tabel i stylów wpisanych bezpośrednio w znaczniki, bo tylko takie HTML programy pocztowe wyświetlają w miarę jednakowo.
 Przycisk jest prawdziwym przyciskiem HTML, nie obrazkiem, więc działa także wtedy, gdy Outlook zablokuje obrazki.
+Polskie litery i znak „·” są w plikach zapisane jako encje HTML (np. `&#243;` to „ó”, `&middot;` to „·”), więc nie psują się przy złym kodowaniu, np. jako „Â·”.
+Jeśli poprawiasz tekst, zrób to w edytorze Woodpeckera albo też wpisuj encje.
 
 1. Kampania → krok z mailem → przełącz edytor na widok HTML (ikona `</>`) → wklej całą zawartość `email/woodpecker-en.html`.
 2. Wróć do widoku tekstowego i sprawdź, czy `{{FIRST_NAME}}` jest rozpoznany jako snippet.
