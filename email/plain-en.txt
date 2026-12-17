@@ -1,0 +1,14 @@
+Subject: Our holiday wishes, this time to listen to
+
+Hi {{FIRST_NAME}},
+
+Thank you for a great year together. This time we wanted to send you wishes you can actually hear, so we made a small holiday card that speaks:
+
+https://teampeak11.github.io/holiday-wishes/
+
+Turn your sound on and press "Hear Our Wishes".
+
+Merry Christmas and a happy New Year!
+
+Warm regards,
+The Peak11 Team

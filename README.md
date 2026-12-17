@@ -1,0 +1,88 @@
+# Kartka świąteczna Peak11: strona + mail (Woodpecker)
+
+Strona: **<https://teampeak11.github.io/holiday-wishes/>**
+
+## Co jest w środku
+
+```text
+docs/                  strona publikowana przez GitHub Pages (statyczne pliki, nic nie trzeba budować)
+  index.html           kartka (z oryginalnego artefaktu, przygotowana pod publiczny hosting)
+  favicon.svg
+  fonts/               font Outfit trzymany lokalnie (bez Google Fonts)
+  og-image.jpg         podgląd linku w Slacku, LinkedInie i iMessage (1200×630)
+  email-header.jpg     nagłówek maila (1200×600, w mailu wyświetlany jako 600×300)
+email/
+  woodpecker-en.html   mail w stylu strony: wklej w widoku HTML Woodpeckera
+  woodpecker-pl.html   to samo po polsku
+  plain-en.txt         wersja bez grafiki (sam tekst i link)
+  plain-pl.txt
+```
+
+Lokalny podgląd: `cd docs && python3 -m http.server 8000` i otwórz <http://localhost:8000>
+
+## Publikacja
+
+GitHub Pages publikuje folder `docs/` z gałęzi `main`. Każdy push do `main` aktualizuje stronę po minucie lub dwóch.
+Obrazek w mailu też ładuje się z Pages, więc nie zmieniaj nazwy `email-header.jpg` ani jej nie usuwaj, dopóki maile są w obiegu.
+
+Własna domena, np. `wishes.peak11.com`:
+
+1. W DNS dodaj rekord CNAME `wishes` → `teampeak11.github.io`.
+2. W repo: Settings → Pages → Custom domain. Zaznacz „Enforce HTTPS”.
+3. Podmień adres w plikach i wypchnij zmiany:
+
+   ```bash
+   grep -rl "teampeak11.github.io/holiday-wishes" docs email | xargs sed -i '' 's#https://teampeak11.github.io/holiday-wishes/#https://wishes.peak11.com/#g'
+   ```
+
+Zrób to przed wysyłką maili. Stary adres będzie potem przekierowywał, ale obrazek w już wysłanych mailach może przestać się ładować.
+
+## Głos: trzy tryby
+
+Ustawiasz je w `CONFIG` na początku skryptu w `docs/index.html`:
+
+1. **`agentId`**: agent ElevenLabs. Mówi życzenia, a potem klient może z nim porozmawiać (strona prosi o mikrofon).
+   Agent musi być publiczny, a domena strony musi być dopisana do dozwolonych hostów w ustawieniach agenta.
+2. **`audio`**: nagranie, np. `"audio/greeting.mp3"`. **Polecane do wysyłki**, bo brzmi tak samo na każdym urządzeniu.
+   Wrzuć plik do `docs/audio/` i w `lines` ustaw `at` każdej linii, czyli milisekundę, w której zaczyna się ona w nagraniu.
+   Kolejne słowa pojawiają się wtedy w rytm głosu, a poświata reaguje na dźwięk.
+3. **Nic nie ustawione** (stan obecny): wbudowany głos przeglądarki. Działa, ale brzmi różnie na różnych urządzeniach, a na Windowsie dość sztucznie.
+
+W trybach 2 i 3 ostatnie zdanie brzmi „Would you like to learn more about Peak Eleven? Visit our website.”.
+Bez agenta nie da się porozmawiać ze stroną, więc zdanie „Please talk to our website” z oryginału zmieniłem właśnie na to.
+
+## Mail w Woodpeckerze
+
+Mail wygląda jak strona: ciemnofioletowa karta, nagłówek z logo, biały przycisk w obwódce, „Merry Christmas and a happy New Year.” i podpis zespołu.
+Jest zbudowany z tabel i stylów wpisanych bezpośrednio w znaczniki, bo tylko takie HTML programy pocztowe wyświetlają w miarę jednakowo.
+Przycisk jest prawdziwym przyciskiem HTML, nie obrazkiem, więc działa także wtedy, gdy Outlook zablokuje obrazki.
+
+1. Kampania → krok z mailem → przełącz edytor na widok HTML (ikona `</>`) → wklej całą zawartość `email/woodpecker-en.html`.
+2. Wróć do widoku tekstowego i sprawdź, czy `{{FIRST_NAME}}` jest rozpoznany jako snippet.
+   Jeśli nie, usuń go i wstaw imię przez niebieskie `{{ }}`. Ustaw też fallback dla odbiorców bez imienia.
+3. Temat (propozycje):
+   - EN: *Our holiday wishes, this time to listen to* / *A holiday card that speaks* / *{{FIRST_NAME}}, we recorded our wishes for you*
+   - PL: *Nasze świąteczne życzenia, tym razem do posłuchania* / *Kartka świąteczna, która mówi*
+4. **Zanim wyślesz kampanię, wyślij test do siebie** na Gmaila, Outlooka i iPhone'a.
+   Edytor Woodpeckera może przy zapisie usunąć część stylów. Sprawdź, czy tło jest fioletowe, przycisk biały, a obrazek się wyświetla.
+   Jeśli Woodpecker psuje układ, użyj `plain-*.txt`.
+
+Wersja PL zaczyna się od „Dzień dobry,” bez imienia. Woodpecker wstawia imię w mianowniku, więc wyszłoby „Cześć Anna” zamiast „Cześć Anno”.
+Mail bez grafiki (`plain-*.txt`) ma najlepszą dostarczalność. Użyj go, jeśli lista jest duża albo mailbox jest świeży.
+
+### Czy w mailu da się odtworzyć głos przyciskiem?
+
+W praktyce nie. Programy pocztowe nie uruchamiają JavaScriptu. Element `<audio>` działa tylko w Apple Mail, a Gmail i Outlook go usuwają.
+Dlatego przycisk „Hear Our Wishes” i nagłówek w mailu otwierają stronę, na której gra głos.
+
+## Opcjonalnie: imię klienta na stronie
+
+Link `https://teampeak11.github.io/holiday-wishes/?name={{FIRST_NAME}}` pokazuje w lewym górnym rogu „Season's greetings, Anna”.
+Niewypełniony `{{FIRST_NAME}}` jest ignorowany. Uwaga na fallback: jeśli w Woodpeckerze jest ustawiony np. „there”, strona pokaże „Season's greetings, there”.
+Używaj tego tylko wtedy, gdy wszyscy odbiorcy mają imię.
+
+## Font
+
+Oryginał miał w pierwszej kolejności font Gilroy (marka Peak11), ale artefakt nie zawierał jego plików, więc i tak wyświetlał Outfit.
+Jeśli macie licencję webfontową na Gilroy, dodaj pliki `.woff2` do `docs/fonts/` i odkomentuj reguły na górze `index.html`.
+Pamiętaj, że repo jest publiczne, więc pliki fontu będzie mógł pobrać każdy. Sprawdź, czy licencja na to pozwala.
