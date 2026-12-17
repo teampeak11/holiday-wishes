@@ -11,11 +11,13 @@ docs/                  strona publikowana przez GitHub Pages (statyczne pliki, n
   fonts/               font Outfit trzymany lokalnie (bez Google Fonts)
   og-image.jpg         podgląd linku w Slacku, LinkedInie i iMessage (1200×630)
   email-header.jpg     nagłówek maila (1200×600, w mailu wyświetlany jako 600×300)
+  audio/greeting.m4a   nagrane życzenia (głos af_heart, Kokoro)
 email/
   woodpecker-en.html   mail w stylu strony: wklej w widoku HTML Woodpeckera
   woodpecker-pl.html   to samo po polsku
   plain-en.txt         wersja bez grafiki (sam tekst i link)
   plain-pl.txt
+tools/voice/           generator głosu (Kokoro, Node.js)
 ```
 
 Lokalny podgląd: `cd docs && python3 -m http.server 8000` i otwórz <http://localhost:8000>
@@ -37,19 +39,35 @@ Własna domena, np. `wishes.peak11.com`:
 
 Zrób to przed wysyłką maili. Stary adres będzie potem przekierowywał, ale obrazek w już wysłanych mailach może przestać się ładować.
 
-## Głos: trzy tryby
+## Głos
 
-Ustawiasz je w `CONFIG` na początku skryptu w `docs/index.html`:
+Strona odtwarza nagranie `docs/audio/greeting.m4a`. To głos **af_heart** (ciepły, kobiecy, amerykański) z otwartego modelu
+[Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) na licencji Apache 2.0, który pozwala na użycie komercyjne.
+Słowa na ekranie pojawiają się w rytm nagrania dzięki czasom `at` i `words` w `CONFIG.lines` w `docs/index.html`.
+
+O tym, co gra, decyduje `CONFIG` na początku skryptu w `docs/index.html`, w tej kolejności:
 
 1. **`agentId`**: agent ElevenLabs. Mówi życzenia, a potem klient może z nim porozmawiać (strona prosi o mikrofon).
    Agent musi być publiczny, a domena strony musi być dopisana do dozwolonych hostów w ustawieniach agenta.
-2. **`audio`**: nagranie, np. `"audio/greeting.mp3"`. **Polecane do wysyłki**, bo brzmi tak samo na każdym urządzeniu.
-   Wrzuć plik do `docs/audio/` i w `lines` ustaw `at` każdej linii, czyli milisekundę, w której zaczyna się ona w nagraniu.
-   Kolejne słowa pojawiają się wtedy w rytm głosu, a poświata reaguje na dźwięk.
-3. **Nic nie ustawione** (stan obecny): wbudowany głos przeglądarki. Działa, ale brzmi różnie na różnych urządzeniach, a na Windowsie dość sztucznie.
+2. **`audio`** (stan obecny): nagranie. Brzmi tak samo na każdym urządzeniu.
+3. **Puste `audio`**: wbudowany głos przeglądarki. Brzmi różnie na różnych urządzeniach, a na Windowsie dość sztucznie.
 
-W trybach 2 i 3 ostatnie zdanie brzmi „Would you like to learn more about Peak Eleven? Visit our website.”.
-Bez agenta nie da się porozmawiać ze stroną, więc zdanie „Please talk to our website” z oryginału zmieniłem właśnie na to.
+### Inny głos albo inny tekst
+
+Generator jest w `tools/voice/`. Tekst i pauzy ustawiasz w tablicy `LINES` w `generate.mjs`.
+
+```bash
+cd tools/voice && npm install
+node generate.mjs ../../voice-samples af_heart,bm_george 0.9     # głosy, tempo (1 = normalne)
+afconvert -f m4af -d aac@44100 -b 96000 ../../voice-samples/bm_george.wav ../../docs/audio/greeting.m4a
+```
+
+Potem przepisz `at` i `words` z `voice-samples/<głos>.json` do `CONFIG.lines` i wypchnij zmiany.
+Pierwsze uruchomienie pobiera model (ok. 330 MB). Wygenerowanie jednego głosu trwa mniej niż minutę.
+Ciepłe głosy warte odsłuchu: `af_heart`, `af_bella` (kobiece, US), `bf_emma` (kobiecy, UK), `am_michael` (męski, US), `bm_george` (męski, UK).
+
+Najbardziej ludzko zabrzmi oczywiście prawdziwa osoba z zespołu. Wystarczy 15 sekund nagrania z Dyktafonu w telefonie,
+podmiana pliku i ustawienie czasów `at`.
 
 ## Mail w Woodpeckerze
 

@@ -1,0 +1,8 @@
+{
+  "name": "peak11-greeting-voice",
+  "private": true,
+  "type": "module",
+  "description": "Renders the greeting with the Kokoro TTS model (Apache-2.0) and prints line/word timings for docs/index.html",
+  "scripts": { "generate": "node generate.mjs" },
+  "dependencies": { "kokoro-js": "1.2.1" }
+}

@@ -135,18 +135,19 @@ const CONFIG = {
   // 2. audio set   → a recorded file, e.g. "audio/greeting.mp3"; lines appear at their `at` times
   // 3. neither     → the browser's built-in voice (sounds different on every device)
   agentId: "",            // ElevenLabs public agent ID, e.g. "agent_01abc…"
-  audio: "",              // recorded greeting, e.g. "audio/greeting.mp3"
+  audio: "audio/greeting.m4a",   // recorded greeting; "" = use the browser's voice
   sdk: "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.37.1/+esm",
   offerUrl: "https://peak11.com/",     // "Voice interfaces" link, top right
   siteUrl: "https://peak11.com/",      // "Visit website" button at the end
   // Each on-screen line, the words that trigger it in the agent's speech, and when it starts
-  // in the recording (ms from the start of the file). `say` is what the built-in voice reads.
+  // in the recording (ms from the start of the file); `words` = when each word starts.
+  // `say` is what the built-in voice reads. Timings match audio/greeting.m4a (Kokoro, voice af_heart).
   lines: [
-    { say: "Hope forward.", key: "hope", at: 0 },
-    { say: "Live forward.", key: "live", at: 1300 },
-    { say: "Merry Christmas and a happy New Year.", key: "merry", at: 2800 },
-    { say: "The Peak Eleven team.", key: "the peak", at: 5400 },
-    { say: "Would you like to learn more about Peak Eleven? Visit our website.", key: "would you", at: 7200 }
+    { say: "Hope forward.", key: "hope", at: 250, words: [280, 621] },
+    { say: "Live forward.", key: "live", at: 1558, words: [1588, 1931] },
+    { say: "Merry Christmas, and a happy New Year!", key: "merry", at: 3142, words: [3172, 3509, 4053, 4287, 4416, 4753, 4987] },
+    { say: "The Peak Eleven team.", key: "the peak", at: 6052 },
+    { say: "Would you like to learn more about Peak Eleven? Visit our website.", key: "would you", at: 8269 }
   ]
 };
 
@@ -360,7 +361,8 @@ function buildCues() {
     out.push({ t: l.at - LEAD, fn: () => show(k, true) });
     const next = k + 1 < L.length ? L[k + 1].at : l.at + 2500;
     const n = l.say.split(" ").length, gap = Math.min(380, (next - l.at) * .8 / n);
-    for (let w = 0; w < n; w++) out.push({ t: l.at + w * gap, fn: () => wordOn(ctls[k], w) });
+    const starts = l.words || Array.from({ length: n }, (_, w) => l.at + w * gap);
+    starts.forEach((t, w) => out.push({ t, fn: () => wordOn(ctls[k], w) }));
   });
   return out.sort((a, b) => a.t - b.t);
 }
@@ -578,7 +580,7 @@ function frame(t) {
   if (conv) { try { target = conv.getOutputVolume(); freq = conv.getOutputByteFrequencyData(); } catch {} }
   else if (rec && an) {
     freq = fbuf || (fbuf = new Uint8Array(an.frequencyBinCount)); an.getByteFrequencyData(freq);
-    let s = 0; for (let i = 2; i < 40; i++) s += freq[i]; target = s / 38 / 255 * 1.5;
+    let s = 0; for (let i = 2; i < 40; i++) s += freq[i]; target = s / 38 / 255 * .8;
   }
   else if (demoTalking || (rec && !rec.paused)) target = .35 + .25 * Math.sin(t / 90) * Math.sin(t / 230);
   vol += (Math.min(1, target * 1.6) - vol) * .2;
