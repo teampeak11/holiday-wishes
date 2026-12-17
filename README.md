@@ -46,6 +46,22 @@ z ElevenLabs, wygenerowany na firmowym koncie z płatnym planem, który pozwala 
 Słowa na ekranie pojawiają się w rytm nagrania dzięki czasom `at` i `words` w `CONFIG.lines` w `docs/index.html`.
 Czasy słów pochodzą bezpośrednio z ElevenLabs.
 
+Scenariusz (tylko po angielsku, według briefu):
+
+| Głos mówi | Na ekranie |
+| --- | --- |
+| At Peak Eleven, we usually say: | mała linia nad nagłówkiem |
+| Think forward. / Business forward. | nagłówek; zmienia się tylko pierwsze słowo, „forward.” zostaje |
+| But at this magical time of year, we say: | mała linia się podmienia, nagłówek wciąż „Business forward.” |
+| Hope forward. / Live forward. | nagłówek, ta sama gra słów |
+| Wishing you a Merry Christmas and a Happy New Year. | nagłówek „Merry Christmas and a Happy New Year.” |
+| The Peak Eleven Team. | podpis „The Peak11 Team.” |
+| Digital Transformation Consultancy specializing in voice-controlled systems. | kursywą pod przyciskiem |
+| Want to learn more? Talk to us at Peak Eleven dot com. | pod przyciskiem, z linkiem do peak11.com |
+
+Każdy wpis w `CONFIG.lines` ma `say` (co mówi głos), `key` (początek zdania, po którym agent ElevenLabs rozpoznaje linię)
+i jedno z pól mówiących, gdzie tekst trafia na ekranie: `lead`, `head`, `sign`, `tag` albo `cta`.
+
 O tym, co gra, decyduje `CONFIG` na początku skryptu w `docs/index.html`, w tej kolejności:
 
 1. **`agentId`**: agent ElevenLabs. Mówi życzenia, a potem klient może z nim porozmawiać (strona prosi o mikrofon).
@@ -55,7 +71,7 @@ O tym, co gra, decyduje `CONFIG` na początku skryptu w `docs/index.html`, w tej
 
 ### Inny głos albo inny tekst
 
-Generatory są w `tools/voice/`. Tekst i pauzy ustawiasz w tablicy `LINES` w każdym skrypcie.
+Generatory są w `tools/voice/`. Tekst i pauzy po każdym zdaniu (w ms) ustawiasz w `tools/voice/script.json`. Oba generatory czytają ten plik.
 
 **ElevenLabs** (obecny głos). Klucz API musi być w pliku `.env` w katalogu głównym repo (`ELEVENLABS_API_KEY=…`).
 Plik jest w `.gitignore`, więc nigdy nie trafi do publicznego repo.
@@ -77,10 +93,12 @@ afconvert -f m4af -d aac@44100 -b 96000 ../../voice-samples/af_heart.wav ../../d
 ```
 
 Po wygenerowaniu przepisz `at` i `words` z pliku `<głos>.json` do `CONFIG.lines` i wypchnij zmiany.
+Jeśli zmieniasz tekst, popraw też `say`, `key` i tekst na ekranie w `CONFIG.lines`, tak żeby zgadzały się z `script.json`.
+W linii z „Merry Christmas” `at` i `words` zaczynają się od słowa „Merry”, a nie od „Wishing”, bo tylko ta część jest na ekranie.
 
 ## Mail w Woodpeckerze
 
-Mail wygląda jak strona: ciemnofioletowa karta, nagłówek z logo, biały przycisk w obwódce, „Merry Christmas and a happy New Year.” i podpis zespołu.
+Mail wygląda jak strona: ciemnofioletowa karta, nagłówek z logo, biały przycisk w obwódce, „Merry Christmas and a Happy New Year.” i podpis zespołu.
 Jest zbudowany z tabel i stylów wpisanych bezpośrednio w znaczniki, bo tylko takie HTML programy pocztowe wyświetlają w miarę jednakowo.
 Przycisk jest prawdziwym przyciskiem HTML, nie obrazkiem, więc działa także wtedy, gdy Outlook zablokuje obrazki.
 Polskie litery i znak „·” są w plikach zapisane jako encje HTML (np. `&#243;` to „ó”, `&middot;` to „·”), więc nie psują się przy złym kodowaniu, np. jako „Â·”.

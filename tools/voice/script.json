@@ -1,0 +1,12 @@
+[
+  { "say": "At Peak Eleven, we usually say:", "pause": 450 },
+  { "say": "Think forward.", "pause": 300 },
+  { "say": "Business forward.", "pause": 900 },
+  { "say": "But at this magical time of year, we say:", "pause": 450 },
+  { "say": "Hope forward.", "pause": 300 },
+  { "say": "Live forward.", "pause": 900 },
+  { "say": "Wishing you a Merry Christmas and a Happy New Year.", "pause": 950 },
+  { "say": "The Peak Eleven Team.", "pause": 1000 },
+  { "say": "Digital Transformation Consultancy specializing in voice-controlled systems.", "pause": 600 },
+  { "say": "Want to learn more? Talk to us at Peak Eleven dot com.", "pause": 0 }
+]

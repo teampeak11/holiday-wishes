@@ -8,14 +8,8 @@ const OUT = process.argv[2];
 const VOICES = process.argv[3].split(",");
 const SPEED = +(process.argv[4] || 0.9);
 
-// text spoken, pause after it (ms), words shown on screen for this line
-const LINES = [
-  { say: "Hope forward.", pause: 380 },
-  { say: "Live forward.", pause: 650 },
-  { say: "Merry Christmas, and a happy New Year!", pause: 750 },
-  { say: "The Peak Eleven team.", pause: 900 },
-  { say: "Would you like to learn more about Peak Eleven? Visit our website.", pause: 0 },
-];
+// Text and pauses after each line (ms): script.json, shared by both generators
+const LINES = JSON.parse(fs.readFileSync(new URL("./script.json", import.meta.url), "utf8"));
 const LEAD_IN = 250;   // ms of silence before the first word
 
 const tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "fp32", device: "cpu" });

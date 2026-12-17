@@ -58,7 +58,9 @@ a{color:inherit}
 <style>
 main{text-shadow:0 1px 18px rgba(20,10,50,.5);display:grid;place-content:center;justify-items:center;text-align:center;padding-block:12px}
 main{position:fixed;inset:0;pointer-events:none}footer.corner{grid-row:3}main>*{pointer-events:auto}
-.logo{width:min(207px,46vw);height:auto;margin-bottom:clamp(18px,4.5vh,40px)}
+.logo{width:min(207px,46vw);height:auto;margin-bottom:clamp(8px,2.5vh,24px)}
+.lead{color:var(--dim);font-size:clamp(15px,1.7vw,19px);margin:0;height:1.5em;white-space:nowrap;opacity:0;filter:blur(8px);transition:opacity .4s,filter .4s}
+.lead.on{opacity:1;filter:none}
 h1{margin:0;font-weight:500;font-size:1em;line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
 h1.long{font-size:var(--hl,1em)}
 .w{display:inline-block;vertical-align:bottom;white-space:nowrap;overflow:visible;transition:width .8s cubic-bezier(.65,0,.35,1)}
@@ -84,6 +86,7 @@ h1.long{font-size:var(--hl,1em)}
 <path fill-rule="evenodd" d="M91.0354 9.77679V9.77637L87.2539 14.3717H91.0354V28.0385H94.8169V9.77679H91.0354Z"/>
 </g></svg>
 
+<p class="lead" id="lead" aria-live="polite"></p>
 <div class="hbox"><h1 id="hl" aria-live="polite"><span class="w" id="w1">Joyful</span><span class="w" id="w2">&nbsp;Holidays.</span></h1></div>
 <p class="sign" id="l4">The Peak11 Team.</p>
 
@@ -109,6 +112,10 @@ h1.long{font-size:var(--hl,1em)}
 .status{min-height:1.5em;margin:14px 0 0;font-size:14px;color:var(--dim)}
 .cap{max-width:46ch;min-height:1.5em;margin:6px 0 0;font-size:14px;color:var(--ink);opacity:.9}
 .cap b{font-weight:600;color:var(--dim)}
+.status.tag{font-style:italic}
+.cap a{text-underline-offset:3px}
+.status.tag,.cap.cta{animation:rise .6s ease-out}
+@keyframes rise{from{opacity:0;filter:blur(6px)}}
 .btn{width:196px;justify-content:center}
 .btn[aria-busy=true] .bars{display:none}
 </style>
@@ -139,21 +146,29 @@ const CONFIG = {
   sdk: "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.37.1/+esm",
   offerUrl: "https://peak11.com/",     // "Voice interfaces" link, top right
   siteUrl: "https://peak11.com/",      // "Visit website" button at the end
-  // Each on-screen line, the words that trigger it in the agent's speech, and when it starts
-  // in the recording (ms from the start of the file); `words` = when each word starts.
-  // `say` is what the built-in voice reads. Timings match audio/greeting.m4a (ElevenLabs, voice George).
+  // The greeting, line by line: what the voice says (`say`), the words that trigger the line in the
+  // live agent's speech (`key`), when it starts in the recording (`at`, ms) and, for headline lines,
+  // when each word on screen starts (`words`). Where it appears:
+  //   lead – small line above the headline   head – the headline [word, rest, long line?]
+  //   sign – the team line                   tag / cta – the lines under the buttons at the end
+  // Timings match audio/greeting.m4a (ElevenLabs, voice George); regenerate with tools/voice.
   lines: [
-    { say: "Hope forward.", key: "hope", at: 250, words: [250, 570] },
-    { say: "Live forward.", key: "live", at: 1577, words: [1577, 1844] },
-    { say: "Merry Christmas, and a happy New Year!", key: "merry", at: 3202, words: [3202, 3527, 4014, 4188, 4258, 4548, 4734] },
-    { say: "The Peak Eleven team.", key: "the peak", at: 5795 },
-    { say: "Would you like to learn more about Peak Eleven? Visit our website.", key: "would you", at: 8181 }
+    { say: "At Peak Eleven, we usually say:", key: "at peak", at: 150, lead: "At Peak11, we usually say:" },
+    { say: "Think forward.", key: "think", at: 2389, words: [2389, 2730], head: ["Think", " forward."] },
+    { say: "Business forward.", key: "business", at: 3971, words: [3971, 4400], head: ["Business", " forward."] },
+    { say: "But at this magical time of year, we say:", key: "but at", at: 5629, lead: "But at this magical time of year, we say:" },
+    { say: "Hope forward.", key: "hope", at: 8665, words: [8665, 8974], head: ["Hope", " forward."] },
+    { say: "Live forward.", key: "live", at: 9983, words: [9983, 10285], head: ["Live", " forward."] },
+    { say: "Wishing you a Merry Christmas and a Happy New Year.", key: "merry", at: 12479, words: [12479, 12735, 13176, 13338, 13408, 13687, 13872], head: ["Merry Christmas and a Happy New Year.", "", true] },
+    { say: "The Peak Eleven Team.", key: "the peak", at: 15110, sign: true },
+    { say: "Digital Transformation Consultancy specializing in voice-controlled systems.", key: "digital", at: 17293, tag: "Digital Transformation Consultancy specializing in voice‑controlled systems." },
+    { say: "Want to learn more? Talk to us at Peak Eleven dot com.", key: "want to", at: 22390, cta: "Want to learn more? Talk to us at peak11.com." }
   ]
 };
 
 const $ = id => document.getElementById(id);
 const btn = $("talk"), lbl = $("lbl"), status = $("status"), cap = $("cap"), w1 = $("w1");
-const rows = [null, null, null, $("l4")], w2 = $("w2"), hl = $("hl");
+const sign = $("l4"), leadEl = $("lead"), w2 = $("w2"), hl = $("hl");
 const bars = [...btn.querySelectorAll(".bars i")];
 const root = document.documentElement;
 $("offerTop").href = CONFIG.offerUrl; $("visit").href = CONFIG.siteUrl;
@@ -232,40 +247,67 @@ function allOn(ctl) {
   ctl.words.forEach((_, i) => wordOn(ctl, i));
 }
 const IDLE = ["Joyful", "Magical", "Peaceful", "Meaningful", "Bright", "Merry", "Inspiring"];   // headline loop before Talk
-const LINES = [["Hope", " forward."], ["Live", " forward."], ["Merry Christmas and a happy New Year.", "", true]];
-letters(w1, IDLE[0]); letters(w2, " Holidays."); target = IDLE[0] + "| Holidays.";
-// One font size for every line, chosen so the longest line fits on one line: nothing resizes mid-greeting
+letters(w1, IDLE[0]); letters(w2, " Holidays."); target = IDLE[0] + "| Holidays.";
+// Two font sizes, chosen once so every line fits on one line: nothing resizes mid-greeting.
+// --hs for the short headlines and the idle loop, --hl for the long closing line.
 function fit() {
   const m = document.createElement("span");
   m.style.cssText = "position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;font-size:100px";
-  m.textContent = LINES[2][0]; hl.append(m);
-  const w = m.getBoundingClientRect().width; m.remove();
+  hl.append(m);
+  const wOf = t => { m.textContent = t; return m.getBoundingClientRect().width || 1; };
+  const heads = CONFIG.lines.filter(l => l.head).map(l => l.head);
+  const short = Math.max(...heads.filter(h => !h[2]).map(h => wOf(h[0] + h[1])), ...IDLE.map(w => wOf(w + " Holidays.")));
+  const long = Math.max(1, ...heads.filter(h => h[2]).map(h => wOf(h[0] + h[1])));
+  m.remove();
   const avail = Math.min(innerWidth * .9, 1100);
-  const hs = Math.min(64, Math.floor(avail * 100 / w));
+  const hs = Math.min(64, Math.floor(avail * 100 / short));
   root.style.setProperty("--hs", hs + "px");
-  root.style.setProperty("--hl", Math.max(hs * .68, Math.min(hs, 16)).toFixed(1) + "px");
+  root.style.setProperty("--hl", Math.min(hs * .68, avail * 100 / long).toFixed(1) + "px");
   for (const el of [w1, w2]) { el.style.transition = "none"; el.style.width = measure(el.dataset.text) + "px"; requestAnimationFrame(() => el.style.transition = ""); }
 }
 fit(); addEventListener("resize", fit); document.fonts?.ready.then(fit);
 let iw = 0;
 setInterval(() => { if (state === "idle") swapLine(IDLE[++iw % IDLE.length], "\u00a0Holidays."); }, 3200);
 
-let ctls = [];
+// The small line above the headline fades out, changes, and fades back in
+let ctls = [], leadT = 0;
+function setLead(text) {
+  if (leadEl.dataset.text === text) return;
+  leadEl.dataset.text = text; clearTimeout(leadT);
+  const swap = () => { leadEl.textContent = text; leadEl.classList.toggle("on", !!text); };
+  if (leadEl.classList.contains("on")) { leadEl.classList.remove("on"); leadT = setTimeout(swap, 380); } else swap();
+}
+function showCta(text) {
+  cap.textContent = ""; cap.classList.add("cta");
+  if (!text.includes("peak11.com")) return void (cap.textContent = text);
+  const [before, after] = text.split("peak11.com");
+  const a = document.createElement("a"); a.href = CONFIG.siteUrl; a.textContent = "peak11.com"; a.target = "_blank"; a.rel = "noopener";
+  cap.append(before, a, after);
+}
+// Show every line up to i. manual = the headline's words wait for wordOn()
 function show(i, manual = false) {
   if (i <= shown) return;
   for (let k = shown + 1; k <= i; k++) {
-    if (k < 3) { ctls.forEach(allOn); ctls[k] = swapLine(LINES[k][0], LINES[k][1], !!LINES[k][2], manual && k === i); }
-    else if (k === 3) rows[3].classList.add("on");
-    else status.textContent = "";
+    const L = CONFIG.lines[k];
+    if (L.head) {
+      ctls.forEach(allOn);
+      ctls[k] = swapLine(L.head[0], L.head[1], !!L.head[2], manual && k === i);
+      if (L.head[2]) setLead("");
+    } else if (L.lead != null) {
+      if (!ctls.some(Boolean)) swapLine("", "");   // first line of the greeting: clear the idle headline
+      setLead(L.lead);
+    } else if (L.sign) sign.classList.add("on");
+    else if (L.tag) { status.textContent = L.tag; status.classList.add("tag"); }
+    else if (L.cta) showCta(L.cta);
   }
   shown = i;
 }
 function resetCard() {
   timers.forEach(clearTimeout); timers = [];
   stopRecording();
-  shown = -1; firstAi = true; cap.textContent = ""; ctls = [];
-  rows.forEach(r => r && r.classList.remove("on"));
-  swapLine(...LINES[0]);
+  shown = -1; firstAi = true; ctls = [];
+  cap.textContent = ""; cap.classList.remove("cta"); status.classList.remove("tag");
+  sign.classList.remove("on"); setLead("");
 }
 
 function setState(s, msg) {
@@ -274,10 +316,10 @@ function setState(s, msg) {
   btn.classList.toggle("again", s === "done");
   btn.setAttribute("aria-busy", s === "connecting");
   lbl.textContent = { idle: "Hear Our Wishes", connecting: "Connecting…", speaking: "End", listening: "End", done: "Play again" }[s];
-  if (msg) status.textContent = msg;
+  if (msg) { status.textContent = msg; status.classList.remove("tag"); }
 }
 function finishGreeting() {
-  show(4);
+  show(CONFIG.lines.length - 1);
   ctls.forEach(allOn);
 }
 
@@ -295,11 +337,11 @@ function onAlign({ alignment }) {
     if (L && align.norm.endsWith(L.key)) {
       const k = align.next++, ts = t[Math.max(0, i - L.key.length + 1)] || 0;
       align.seg = k; align.word = 1;
-      if (k < 3) {
+      if (L.head) {
         timers.push(setTimeout(() => show(k, true), Math.max(0, ts - LEAD)));
         timers.push(setTimeout(() => wordOn(ctls[k], 0), ts));
       } else timers.push(setTimeout(() => show(k), ts));
-    } else if (wordStart && align.seg >= 0 && align.seg < 3) {
+    } else if (wordStart && align.seg >= 0 && CONFIG.lines[align.seg].head) {
       const k = align.seg, w = align.word++;
       timers.push(setTimeout(() => wordOn(ctls[k], w), t[i] || 0));
     }
@@ -341,7 +383,7 @@ async function goLive() {
         const b = document.createElement("b"); b.textContent = ai ? "Peak11: " : "You: ";
         cap.append(b, p.message);
       },
-      onDisconnect: () => { conv = null; finishGreeting(); setState("done", "Thanks for listening. Happy holidays!"); },
+      onDisconnect: () => { conv = null; finishGreeting(); setState("done"); },
       onError: m => console.warn("[agent]", m)
     });
   } catch (e) {
@@ -357,10 +399,10 @@ const sameOrigin = url => { try { return location.protocol !== "file:" && new UR
 function buildCues() {
   const L = CONFIG.lines, out = [];
   L.forEach((l, k) => {
-    if (k >= 3) return out.push({ t: l.at, fn: () => show(k) });
+    if (!l.head) return out.push({ t: l.at, fn: () => show(k) });
     out.push({ t: l.at - LEAD, fn: () => show(k, true) });
     const next = k + 1 < L.length ? L[k + 1].at : l.at + 2500;
-    const n = l.say.split(" ").length, gap = Math.min(380, (next - l.at) * .8 / n);
+    const n = (l.head[0] + l.head[1]).trim().split(/\s+/).length, gap = Math.min(380, (next - l.at) * .8 / n);
     const starts = l.words || Array.from({ length: n }, (_, w) => l.at + w * gap);
     starts.forEach((t, w) => out.push({ t, fn: () => wordOn(ctls[k], w) }));
   });
@@ -383,7 +425,7 @@ function playRecording(msg) {
     src.connect(an); an.connect(actx.destination);
   } catch { an = null; }
   const failed = () => { if (rec !== a) return; stopRecording(); demo(); };
-  a.addEventListener("ended", () => { if (rec !== a) return; stopRecording(); finishGreeting(); setState("done", "Happy holidays!"); });
+  a.addEventListener("ended", () => { if (rec !== a) return; stopRecording(); finishGreeting(); setState("done"); });
   a.addEventListener("error", failed);
   a.play().catch(failed);
 }
@@ -401,10 +443,13 @@ function demo(msg) {
   const step = () => {
     if (state !== "speaking") return;
     if (i >= CONFIG.lines.length) { demoTalking = false; finishGreeting(); return setState("done"); }
-    const k = i++, text = CONFIG.lines[k].say, n = text.split(" ").length;
-    show(k, true);
-    const ctl = ctls[k];
-    let done = false, wi = 0, tick = 0;
+    const k = i++, L = CONFIG.lines[k], text = L.say, n = text.split(" ").length;
+    // spoken words before the ones on screen (e.g. "Wishing you a" before "Merry Christmas…")
+    const first = L.key.split(" ")[0];
+    const skip = L.head ? Math.max(0, text.toLowerCase().split(" ").findIndex(w => w.replace(/[^\p{L}\p{N}]/gu, "") === first)) : 0;
+    show(k, !!L.head);
+    const ctl = L.head ? ctls[k] : null;
+    let done = false, wi = -skip, tick = 0;
     const next = () => { if (done) return; done = true; clearInterval(tick); allOn(ctl); demoTalking = false; timers.push(setTimeout(step, 200)); };
     const paced = () => { if (tick) return; wordOn(ctl, wi++); tick = setInterval(() => { wordOn(ctl, wi++); if (wi > n) clearInterval(tick); }, 300); };
     const wait = Math.max(0, swapUntil - performance.now());
@@ -417,7 +462,7 @@ function demo(msg) {
       if (v) u.voice = v;
       let gotB = false;
       u.onstart = () => { demoTalking = true; timers.push(setTimeout(() => { if (!gotB) paced(); }, 150)); };
-      u.onboundary = e => { if (e.name && e.name !== "word") return; gotB = true; wordOn(ctl, text.slice(0, e.charIndex).split(" ").length - 1); };
+      u.onboundary = e => { if (e.name && e.name !== "word") return; gotB = true; wordOn(ctl, text.slice(0, e.charIndex).split(" ").length - 1 - skip); };
       u.onend = next; u.onerror = next;
       timers.push(setTimeout(next, n * 700 + 3000));
       synth.speak(u);
@@ -431,7 +476,7 @@ btn.addEventListener("click", async () => {
   if (state === "connecting") return;
   if (state === "speaking" || state === "listening") {
     if (conv) { await conv.endSession(); return; }
-    window.speechSynthesis?.cancel(); resetCard(); finishGreeting(); return setState("done", "Happy holidays!");
+    window.speechSynthesis?.cancel(); resetCard(); finishGreeting(); return setState("done");
   }
   resetCard();
   live ? goLive() : CONFIG.audio ? playRecording() : demo();

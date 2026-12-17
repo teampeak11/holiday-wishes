@@ -26,14 +26,8 @@ function apiKey() {
 }
 const KEY = apiKey();
 
-// Same text and pauses as generate.mjs (Kokoro)
-const LINES = [
-  { say: "Hope forward.", pause: 380 },
-  { say: "Live forward.", pause: 650 },
-  { say: "Merry Christmas, and a happy New Year!", pause: 750 },
-  { say: "The Peak Eleven team.", pause: 900 },
-  { say: "Would you like to learn more about Peak Eleven? Visit our website.", pause: 0 },
-];
+// Text and pauses after each line (ms): script.json, shared by both generators
+const LINES = JSON.parse(fs.readFileSync(new URL("./script.json", import.meta.url), "utf8"));
 const LEAD_IN = 250, SR = 24000, MODEL = "eleven_multilingual_v2";
 
 async function speak(voiceId, k) {
