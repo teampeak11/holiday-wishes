@@ -10,7 +10,7 @@ docs/                  strona publikowana przez GitHub Pages (statyczne pliki, n
   favicon.svg
   fonts/               font Outfit trzymany lokalnie (bez Google Fonts)
   og-image.jpg         podgląd linku w Slacku, LinkedInie i iMessage (1200×630)
-  email-header.jpg     nagłówek maila (1200×600, w mailu wyświetlany jako 600×300)
+  email-header.jpg     nagłówek maila (1200×800, w mailu wyświetlany jako 600×400; dół przechodzi w kolor karty)
   audio/greeting.m4a   nagrane życzenia (głos George, ElevenLabs)
 email/
   woodpecker-en.html   mail w stylu strony: wklej w widoku HTML Woodpeckera
@@ -98,7 +98,9 @@ W linii z „Merry Christmas” `at` i `words` zaczynają się od słowa „Merr
 
 ## Mail w Woodpeckerze
 
-Mail wygląda jak strona: ciemnofioletowa karta, nagłówek z logo, biały przycisk w obwódce, „Merry Christmas and a Happy New Year.” i podpis zespołu.
+Mail wygląda jak strona: ciemnofioletowa karta z delikatnym gradientem, nagłówek z logo i „Joyful Holidays.”, biały przycisk w obwódce, „Merry Christmas and a Happy New Year.” i podpis zespołu.
+Dół nagłówka przechodzi w kolor karty, a tekst powitania lekko na niego nachodzi (ujemny margines). Outlook na Windowsie ignoruje ujemne marginesy, więc tam odstęp pod obrazkiem będzie po prostu trochę większy.
+Na telefonach (do 480 px) mail zmniejsza boczne marginesy i zamknięcie. Robi to blok `<style>` na początku pliku. Jeśli Woodpecker go usunie, mail nadal działa, tylko z szerszymi marginesami.
 Jest zbudowany z tabel i stylów wpisanych bezpośrednio w znaczniki, bo tylko takie HTML programy pocztowe wyświetlają w miarę jednakowo.
 Przycisk jest prawdziwym przyciskiem HTML, nie obrazkiem, więc działa także wtedy, gdy Outlook zablokuje obrazki.
 Polskie litery i znak „·” są w plikach zapisane jako encje HTML (np. `&#243;` to „ó”, `&middot;` to „·”), więc nie psują się przy złym kodowaniu, np. jako „Â·”.
