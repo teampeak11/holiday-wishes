@@ -100,7 +100,9 @@ W linii z „Merry Christmas” `at` i `words` zaczynają się od słowa „Merr
 
 Mail wygląda jak strona: ciemnofioletowa karta z delikatnym gradientem, nagłówek z logo i „Joyful Holidays.”, biały przycisk w obwódce, „Merry Christmas and a Happy New Year.” i podpis zespołu.
 Dół nagłówka przechodzi w kolor karty, a tekst powitania lekko na niego nachodzi (ujemny margines). Outlook na Windowsie ignoruje ujemne marginesy, więc tam odstęp pod obrazkiem będzie po prostu trochę większy.
-Na telefonach (do 480 px) mail zmniejsza boczne marginesy i zamknięcie. Robi to blok `<style>` na początku pliku. Jeśli Woodpecker go usunie, mail nadal działa, tylko z szerszymi marginesami.
+Układ na telefonie nie zależy od bloku `<style>`, bo aplikacja Gmail go pomija. Marginesy boczne są małe, a szerokość tekstu na komputerze trzyma `max-width` na wewnętrznym `div`.
+Przycisk ma `white-space:nowrap`, więc się nie łamie, a „then press play.” przechodzi do nowej linii w całości.
+Blok `<style>` tylko zmniejsza zamknięcie na telefonach w programach, które go obsługują (np. Apple Mail). W Gmailu zamknięcie łamie się na trzy linie.
 Jest zbudowany z tabel i stylów wpisanych bezpośrednio w znaczniki, bo tylko takie HTML programy pocztowe wyświetlają w miarę jednakowo.
 Przycisk jest prawdziwym przyciskiem HTML, nie obrazkiem, więc działa także wtedy, gdy Outlook zablokuje obrazki.
 Polskie litery i znak „·” są w plikach zapisane jako encje HTML (np. `&#243;` to „ó”, `&middot;` to „·”), więc nie psują się przy złym kodowaniu, np. jako „Â·”.
