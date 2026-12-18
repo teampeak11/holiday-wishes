@@ -12,6 +12,7 @@ docs/                strona; GitHub Pages publikuje ten folder z gałęzi main
   audio/             nagrane życzenia
   email-header.jpg   nagłówek maila, ładowany ze strony (nie zmieniaj nazwy ani nie usuwaj)
 email/               mail: woodpecker-en.html (HTML), plain-en.txt (sam tekst), wersje PL
+                     woodpecker-en-minimal.html: wariant z samym logo i przyciskiem (obrazek email-header-logo.jpg)
 tools/voice/         generator nagrania (ElevenLabs)
 ```
 
