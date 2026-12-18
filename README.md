@@ -10,9 +10,10 @@ Kartka z życzeniami, które czyta głos (George z ElevenLabs), i mail do wysył
 docs/                strona; GitHub Pages publikuje ten folder z gałęzi main
   index.html         kartka; tekst i czasy słów są w CONFIG na początku skryptu
   audio/             nagrane życzenia
-  email-header.jpg   nagłówek maila, ładowany ze strony (nie zmieniaj nazwy ani nie usuwaj)
+  email-*.jpg/png    obrazki maili, ładowane ze strony (nie zmieniaj nazw ani nie usuwaj)
 email/               mail: woodpecker-en.html (HTML), plain-en.txt (sam tekst), wersje PL
-                     woodpecker-en-minimal.html: wariant z samym logo i przyciskiem (obrazek email-header-logo.jpg)
+                     woodpecker-en/pl-minimal.html: wariant z samym logo i przyciskiem na tle z poziomicami
+                     (email-logo.png, email-bg.jpg; Outlook na komputerze pokaże zamiast tła jednolity fiolet)
 tools/voice/         generator nagrania (ElevenLabs)
 ```
 
